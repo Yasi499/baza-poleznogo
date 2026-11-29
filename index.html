@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>База полезного</title>
+<meta name="theme-color" content="#171513">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий каталог — коротко, вердикт виден сразу
+   IDEA: витрина с бирками «брать / позже / нет»
+   PICTURE: сетка карточек с превью; тап открывает карточку целиком
+   COLOUR and TYPE: камень, чёрный, кирпич; Schibsted Grotesk
+   LAYOUT: ПК — боковая панель с категориями и вердиктами; планшет и телефон — одна строка поиска и ленты фильтров */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#141210);--panel:light-dark(#fff,#1f1c19);--ink:light-dark(#141210,#efebe6);
+--mute:light-dark(#5f5a54,#a8a199);--line:light-dark(#d2cdc6,#34302b);--brick:#c8371e;
+--brick-soft:light-dark(#f6ddd6,#36190f);--cover:light-dark(#dcd7cf,#28241f);--shade:rgba(10,9,8,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1440px;margin:0 auto;padding:24px max(3vw,16px) 56px}
+aside{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:4px}
+.brand{font-weight:800;font-size:24px;line-height:1.05;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.lbl{font-size:13px;color:var(--mute);margin:18px 0 6px;font-weight:500}
+.list{display:flex;flex-direction:column;gap:2px}
+.list button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:500}
+.list button:hover{background:var(--panel)}
+.list button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list button:focus-visible{outline:2px solid var(--brick)}
+.cnt{font-size:13px;font-variant-numeric:tabular-nums;opacity:.65}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.d-take{background:var(--brick)}.d-have{background:var(--ink)}.d-later{border:1.5px solid var(--ink)}.d-care{border:1.5px dashed var(--brick)}.d-no{background:var(--cover);border:1px solid var(--mute)}
+.top1{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0;font-weight:800;flex:1;text-wrap:balance}
+.search{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.search input{flex:1;font-size:16px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.sortb{flex:none;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;white-space:nowrap}
+.mob{display:none}
+.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.rail::-webkit-scrollbar{display:none}
+.rail button{flex:none;font-size:14px;font-weight:500;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.rail button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rail.vr button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.rail .n{opacity:.65;font-size:12px;margin-left:5px}
+.found{font-size:14px;color:var(--mute);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--ink)}
+.card:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.shot{aspect-ratio:2/1;background:var(--cover);overflow:hidden;border-bottom:1px solid var(--line);position:relative}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px;background:linear-gradient(135deg,var(--cover),var(--panel))}
+.cover.c-take{background:linear-gradient(135deg,var(--brick-soft),var(--panel))}
+.cover .nm{font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shot .cover img.fav{width:44px;height:44px;border-radius:10px;margin-bottom:8px;object-fit:contain;position:static}
+.cover b{font-size:32px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.cover span{font-size:12px;color:var(--mute);margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.v-take{background:var(--brick);color:#fff}.v-have{background:var(--ink);color:var(--bg)}
+.v-later{border:1px solid var(--ink)}.v-care{border:1px dashed var(--brick);color:var(--brick)}
+.v-no{background:var(--cover);color:var(--mute)}
+.w{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+h3{margin:2px 0 0;font-size:17px;line-height:1.2;font-weight:700}
+.what{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.use{margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.use b{font-weight:700}
+.box .use{font-size:16px;display:block}
+.opl{margin:auto 0 0;font-size:14px;padding:8px 10px;background:var(--brick-soft);border-radius:9px}
+.opl span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:var(--shade);padding:20px}
+.sheet.on{display:flex}
+.box{background:var(--panel);border-radius:18px;max-width:660px;width:100%;max-height:calc(100vh - 40px);overflow:auto;position:relative}
+.box .shot{aspect-ratio:auto;min-height:150px;max-height:48vh;display:flex;align-items:center;justify-content:center}
+.box .shot img{height:auto;max-height:48vh;object-fit:contain}
+.box .body{padding:18px 20px 22px;gap:10px}
+.box h3{font-size:24px}
+.box .what{color:var(--ink);font-size:16px;display:block}
+.box .opl{font-size:16px;padding:12px 14px}.box .opl span{display:inline}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 1px 6px rgba(0,0,0,.3);font-size:22px;z-index:2}
+.go{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;align-self:flex-start}
+.nav2{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.nav2 button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.guide{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px)}
+.guide summary{font-size:24px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.guide h4{margin:18px 0 6px;font-size:17px}
+.guide ol{margin:0;padding-left:1.2em}.guide li{margin:4px 0}
+code{font-size:14px;background:var(--cover);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.upd{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:1100px){
+ .wrap{grid-template-columns:minmax(0,1fr);padding-top:14px;gap:0}
+ aside{display:none}
+ .mob{display:block}
+ .head{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 calc(-1*max(3vw,16px)) 10px;padding:10px max(3vw,16px) 10px;border-bottom:1px solid var(--line)}
+ .top1{display:none}
+ .search{margin-bottom:8px}
+ .rail+.rail{margin-top:6px}
+}
+@media(min-width:700px) and (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.cover .nm{font-size:17px}.top1{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}h3{font-size:15px}.body{padding:10px}.opl{font-size:13px}.sortb{padding:0 10px}.sheet{padding:0;align-items:flex-end}.box{border-radius:18px 18px 0 0;max-height:92vh}}
+@media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+ <p class="brand">База полезного</p>
+ <p class="sub">Всё, что ты присылал, с моим вердиктом</p>
+ <p class="lbl">Категории</p><div class="list" id="cats"></div>
+ <p class="lbl">Вердикт</p><div class="list" id="vers"></div>
+ <p class="upd">App — приложение Claude и телефон · CC — Claude Code · Web — сайт · API — сервис с ключом · ПК — программа · Py — Python</p>
+</aside>
+<main>
+ <div class="head">
+  <div class="top1"><h1 id="title">Всё полезное</h1></div>
+  <div class="search">
+   <input type="search" id="q" placeholder="Поиск: монтаж, python, бесплатно…" aria-label="Поиск">
+   <button class="sortb" id="sortb" aria-label="Сортировка"></button>
+  </div>
+  <div class="mob"><div class="rail" id="mcats"></div><div class="rail vr" id="mvers"></div></div>
+ </div>
+ <p class="found" id="found"></p>
+ <div class="grid" id="grid"></div>
+ <details class="guide" id="install"><summary>Как ставить скилы</summary>
+  <h4>В приложение Claude (потом работает и на телефоне)</h4>
+  <ol>
+   <li>Настройки → Capabilities → включить создание и редактирование файлов.</li>
+   <li>Customize → Skills → «+» → Create skill → Upload a skill.</li>
+   <li>Один скил = один zip: внутри одна папка с файлом SKILL.md, имя папки = имя скила.</li>
+   <li>Здесь работают текстовые скилы. Если скилу нужны ffmpeg, Node, Whisper или Remotion — это для Claude Code.</li>
+  </ol>
+  <h4>В Claude Code</h4>
+  <ol>
+   <li><code>npx skills add автор/репо</code></li>
+   <li>или <code>/plugin marketplace add автор/репо</code>, потом <code>/plugin install имя@маркет</code></li>
+   <li>или папку скила в <code>%USERPROFILE%\.claude\skills\</code> (для всех проектов) или в <code>.claude\skills\</code> проекта.</li>
+   <li>MCP-серверы: <code>claude mcp add имя -- команда</code>. В приложении — только коннекторы.</li>
+  </ol>
+  <h4>Чек-лист перед установкой</h4>
+  <ol>
+   <li>Оригинал: владелец как в посте, звёзды, форки, свежие коммиты. У популярных десятки копий.</li>
+   <li>Прочитать SKILL.md и папку scripts — или кинуть Claude.</li>
+   <li>Что получает: ключи, куки, файлы, интернет? Больше доступа — строже проверка.</li>
+   <li>Потянет ли ноутбук: 8 ГБ ОЗУ, без видеокарты.</li>
+   <li>Не дублирует ли то, что уже стоит.</li>
+   <li>Никаких <code>curl | bash</code> не глядя и отключения антивируса.</li>
+   <li>По одному: поставил → неделя → не помогло → удалил.</li>
+  </ol>
+ </details>
+ <p class="upd">Обновлено 28.11.2026. Превью: у GitHub-проектов — их официальная картинка, у сайтов — снимок страницы или кадр из присланного видео; если картинка не загрузилась — обложка с адресом.</p>
+</main>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="box" id="box"></div></div>
+<script src="extra.js"></script>
+<script>
+{
+const CATS=[["all","Все"],["have","Уже стоит"],["learn","Учёба и карьера"],["ideas","Идеи проектов"],["video","Видео и каналы"],["agents","Claude и агенты"],["api","Модели и API"],["search","Поиск, парсинг, голос"],["pc","ПК, телефон, приватность"]];
+const VER={take:["Брать",0],have:["Есть",1],later:["Позже",2],care:["Осторожно",3],no:["Не надо",4]};
+// [cat, name, url, where, verdict, what, opinion, img]
+const D=[
+["have", "Свои скилы", "", "App", "have", "yaroslav-dev-stack, yaroslav-homework, yasi-youtube-thumbnails, car-channel-production, estafa-designer.", "Работают сами. Если ответы не те — правим скил, а не ответ.", "", "Домашки, код, превью и авто-канал — каждый день."],
+["have", "frontend-design", "https://github.com/anthropics/claude-plugins-official", "App", "have", "Скил Anthropic для нешаблонного дизайна сайтов и интерфейсов.", "Включается сам на словах «сайт», «дизайн», «интерфейс».", "", "Когда делаешь сайт, лендинг или интерфейс бота."],
+["have", "better-* от jakubkrehel", "https://github.com/jakubkrehel/skills", "App", "have", "Шесть скилов: UI, ревью интерфейса, сетка, шрифты, цвета, тексты кнопок.", "Лучший набор по интерфейсам. Для ревью экрана — better-interface.", "", "Довести дизайн до ума и проверить экран перед сдачей."],
+["have", "logo-design", "https://github.com/kaankiziltug/logo-design-skill", "App", "have", "Логотипы, иконки приложений и фавиконки в SVG, от брифа до файлов.", "Стоит лайт-версия. Пригодится для иконок каналов и приложений.", "", "Иконка канала, логотип для Естафы или бота."],
+["have", "Плагин Vercel", "https://vercel.com", "App", "have", "Скилы ai-sdk, chat-sdk, nextjs, deploy, env-vars и коннектор к аккаунту.", "Тянет TypeScript и Tailwind — напоминай, что у тебя чистый JS.", "", "Заливать сайты и бота на Vercel прямо из чата."],
+["have", "OpenRouter :free", "https://openrouter.ai", "API", "have", "Бесплатные модели с пометкой :free через один ключ.", "Уже в деле. Не убирай :free из имени — это отдельная модель.", "", "Бесплатные модели для твоего Telegram-бота."],
+["have", "Canva", "https://www.canva.com", "Web", "have", "Превью и графика, подключена как коннектор.", "Для превью хватает, Adobe не нужен.", "", "Превью для YouTube и картинки для постов."],
+["learn", "Cisco Python Essentials 1", "https://www.netacad.com/courses/python-essentials-1", "Web", "take", "Бесплатный курс с нуля: 30 часов, 30 лабораторных, есть украинский.", "Лучший старт по Python из всего. Начинай с него.", "py-ess-1", "Выучить Python с нуля и получить первый сертификат."],
+["learn", "Cisco Python Essentials 2", "https://www.netacad.com/courses/python-essentials-2", "Web", "take", "Продолжение: ООП, модули, исключения. Готовит к сертификату PCAP.", "Сразу после первой части. Сертификат — плюс в портфолио.", "py-ess-2", "Сертификат PCAP — плюс при поступлении и на стажировке."],
+["learn", "Socratic tutor (Jane Street)", "https://github.com/janestreet/agent_skills", "App", "take", "Скил-репетитор: не даёт ответ, а ведёт вопросами до понимания.", "Текстовый, ставится в приложение. Для учёбы кода и любой темы.", "socratic", "Разобраться в теме к контрольной или олимпиаде, а не просто получить ответ."],
+["learn", "learngitbranching", "https://learngitbranching.js.org", "Web", "take", "Git в виде игры с визуальными ветками.", "Git нужен каждый день для GitHub и Vercel. 20–30 минут на старт.", "", "Научиться Git, чтобы не ломать проекты на GitHub."],
+["learn", "CS50 (Harvard)", "https://cs50.harvard.edu", "Web", "take", "Основы computer science: алгоритмы, память, C, Python, веб.", "Классика. Смотри с переводчиком Edge, если тяжело на слух.", "", "Понять, как работают компьютер и программы, — база для IT в вузе."],
+["learn", "roadmap.sh", "https://roadmap.sh", "Web", "take", "Карты навыков: что учить и в каком порядке.", "Открой карту AI Engineer — это твой маршрут.", "", "Понять, что учить дальше на пути к AI engineer."],
+["learn", "Microsoft: AI for Beginners", "https://github.com/microsoft/AI-For-Beginners", "Web", "later", "24 урока: нейросети, зрение, язык, трансформеры, PyTorch.", "Первый из трёх курсов Microsoft. Есть украинский. После Python.", "", "Понять, как нейросети устроены внутри."],
+["learn", "Microsoft: Generative AI for Beginners", "https://github.com/microsoft/generative-ai-for-beginners", "Web", "later", "21 урок: LLM, промпты, RAG, векторные базы, API.", "Второй курс. Прямо про то, что ты делаешь с ботами.", "", "Делать ботов с памятью и поиском по документам (RAG)."],
+["learn", "Microsoft: AI Agents for Beginners", "https://github.com/microsoft/ai-agents-for-beginners", "Web", "later", "18 уроков: инструменты, память, планирование, мультиагенты.", "Третий курс. База под цель AI engineer.", "", "Строить агентов, которые сами выполняют задачи."],
+["learn", "ai-engineering-hub", "https://github.com/patchy631/ai-engineering-hub", "Web", "later", "Разборы LLM, RAG и агентов с рабочим кодом.", "Брать проекты оттуда после курсов Microsoft.", "ai-eng-hub", "Готовые ИИ-проекты для портфолио."],
+["learn", "GitByBit", "https://www.google.com/search?q=GitByBit", "Web", "later", "Git практикой прямо в VS Code, есть русский. База бесплатно.", "Если learngitbranching зашёл — следующий шаг.", "", "Закрепить Git на практике прямо в VS Code."],
+["learn", "Лекции CMU", "https://www.youtube.com/@CMULearn", "Web", "later", "Записи настоящих пар Carnegie Mellon: Python, ML-системы, агенты.", "Английский; переводчик в Edge или AutoDub спасают.", "", "Университетский уровень по Python и ML бесплатно."],
+["learn", "Переводчик Edge и AutoDub", "https://chromewebstore.google.com/detail/autodub-youtube-video-tra/kallpmoklcckbobcoccenpphbhbijndc", "Web", "take", "Синхронный перевод англоязычных видео на YouTube.", "Для лекций CMU и туториалов. В Edge встроено бесплатно.", "", "Смотреть английские лекции и туториалы с озвучкой на родном языке."],
+["learn", "Gemini Live Translate", "https://aistudio.google.com", "Web", "later", "Синхронный голосовой перевод 70+ языков в AI Studio.", "Превью. Попробовать на лекции можно бесплатно.", "", "Перевод лекции или разговора с иностранцем вживую."],
+["learn", "MIT OpenCourseWare", "https://ocw.mit.edu", "Web", "later", "Курсы MIT целиком: лекции, задачи, экзамены.", "Сложнее CS50 — после него.", "", "Математика и CS уровня сильного вуза."],
+["learn", "Networking Essentials (Cisco)", "https://www.netacad.com/courses/networking-essentials", "Web", "later", "Как устроены сети, 70 часов.", "Полезно, но после Python.", "netacad-net", "Понять, как устроены интернет и сети."],
+["learn", "DevNet Associate (Cisco)", "https://www.netacad.com/courses/devnet-associate", "Web", "later", "API, DevOps и автоматизация сетей кодом, к сертификату.", "Глубже, сильно потом.", "devnet", "Если захочешь в DevOps или сетевую автоматизацию."],
+["learn", "Docker", "https://docs.docker.com/get-started/", "Web", "later", "Упаковка приложения с библиотеками в образ.", "После Python и Git. На 8 ГБ Docker тяжёлый.", "docker", "Запускать бота и сайты одинаково на любом сервере."],
+["learn", "Kubernetes", "https://kubernetes.io/docs/tutorials/", "Web", "later", "Управление множеством контейнеров.", "Для серверов и работы, не для пет-проектов сейчас.", "k8s", "Для работы в крупной компании — потом."],
+["learn", "Stepik: 94299, 62247, 95", "https://stepik.org/course/94299", "Web", "later", "Три курса по номерам из твоего списка.", "Не проверил названия — открой и скажи, что там.", "", "Курсы по программированию на русском с задачами."],
+["learn", "watermarks-remover", "https://github.com/guillaumemeyer/watermarks-remover", "ПК", "care", "Снимает метки ИИ с текста, метаданные с документов, картинок, видео.", "Решение твоё. Учти: за сдачу ИИ-текста как своего в вузах бывают санкции, а детекторы ошибаются в обе стороны. Утверждение поста про скрытые метки у OpenAI и Anthropic я не проверял.", "", "Убрать метаданные с фото и документов перед отправкой."],
+["ideas", "App Ideas", "https://github.com/florinpop17/app-ideas", "Web", "take", "Десятки ТЗ проектов трёх уровней, с требованиями и бонус-задачами.", "Бери Intermediate или Advanced и доделывай под себя — так растёт портфолио.", "", "Идея для проекта на выходные или в портфолио."],
+["ideas", "Still Unbuilt", "https://stillunbuilt.shiptiffin.app", "Web", "take", "100 инструментов, которые люди годами просят на Hacker News.", "Хорошо искать конкретную жалобу и делать маленький прототип.", "stillunbuilt", "Идея, за которую люди готовы платить."],
+["ideas", "OpenMausBot", "https://github.com/milind-soni/OpenMausBot", "CC", "later", "Своя команда ИИ-ботов в чат-приложении, локально, свои модели.", "Интересен как концепт для своих ботов. Читать, не ставить.", "openmaus", "Идея: несколько ботов-помощников в одном чате."],
+["video", "Схема ИИ-монтажа", "", "CC", "take", "Папки «исходники / референсы / готовые»; агент ставит Remotion, HyperFrames, FFmpeg, Whisper, yt-dlp, изучает 4–5 роликов-образцов, собирает брендбук и монтирует.", "Для авто-канала — да: закрывает «меньше статики, больше анимаций». Нужен Claude Code. Whisper бери маленькую модель.", "montage-tools", "Монтаж роликов авто-канала почти без ручной работы."],
+["video", "Промпт брендбука", "", "CC", "take", "«Изучи стиль роликов из папки референсы: шрифты, цвета, субтитры, склейки, зумы, темп, графику, звук. Собери брендбук и покажи. Когда одобрю — монтируй по нему всегда.»", "Работает и с чужим стилем, и со своими 4–5 роликами.", "montage-brand", "Чтобы все ролики канала были в одном стиле."],
+["video", "Remotion Skills", "https://github.com/remotion-dev/skills", "CC", "take", "Анимации, схемы, переходы и моушн-вставки кодом.", "Главный кирпич для анимированной графики в авто-канале.", "remotion-skills", "Анимированные схемы машин и инфографика в роликах."],
+["video", "ffmpeg-skill", "https://github.com/kajisho5/ffmpeg-skill", "CC", "take", "42 инструмента: нарезка, паузы, 9:16, субтитры, громкость; сам проверяет файл.", "Для обоих каналов. Без облака и ключей.", "ffmpeg-skill", "Нарезать, ускорить, сделать вертикалку для Shorts за минуту."],
+["video", "yt-dlp", "https://github.com/yt-dlp/yt-dlp", "ПК", "take", "Скачивает видео и звук с YouTube и других сайтов.", "Для референсов к монтажу. Чужие ролики только для разбора стиля.", "", "Скачать ролик-образец или свой стрим."],
+["video", "PeakCut", "https://github.com/haziqahmedqasmi/PeakCut", "ПК", "take", "Нарезает стримы и длинные видео в вертикальные клипы с субтитрами.", "Для Fortnite-стримов в Shorts и TikTok. Есть режим без ключа.", "peakcut", "Нарезать Fortnite-стрим в Shorts и TikTok."],
+["video", "Gemini TTS", "https://aistudio.google.com", "Web", "have", "Озвучка в AI Studio, голос Arlo для авто-канала.", "Бесплатно и хватает — ElevenLabs не нужен.", "", "Бесплатная озвучка авто-канала."],
+["video", "HyperFrames (HeyGen)", "https://github.com/heygen-com/hyperframes", "CC", "take", "ИИ-редактор: монтаж сообщениями, субтитры, графика, переходы; может воссоздать стиль понравившегося ролика как редактируемый проект.", "Для авто-канала очень в тему: дал ролик-образец — получил свой проект в его стиле. Работает через Claude Code.", "", "Повторить стиль понравившегося ролика в своём."],
+["video", "whisper.cpp", "https://github.com/ggml-org/whisper.cpp", "ПК", "later", "Распознавание речи для субтитров локально.", "На 2 ядрах медленно — модели tiny или base.", "", "Субтитры к роликам без интернета."],
+["video", "MagerCam", "https://github.com/Magerko/MagerCam", "ПК", "later", "Телефон как веб-камера для OBS, по Wi-Fi или USB.", "Если захочешь лицо на стримах. Проект молодой.", "", "Веб-камера для стримов из телефона."],
+["video", "PhoneBox", "https://github.com/ersinkoc/phonebox", "ПК", "later", "Старый Android как Stream Deck: кнопки OBS, нагрузка ПК.", "Удобно на стримах, если есть лишний телефон.", "", "Кнопки сцен OBS на старом телефоне во время стрима."],
+["video", "ductus", "https://ductus.sorenblank.com", "Web", "later", "Свой шрифт из нарисованных от руки букв.", "Для превью и брендинга каналов.", "ductus", "Свой шрифт для превью канала."],
+["video", "OpenMontage", "https://github.com/calesthio/OpenMontage", "CC", "later", "ИИ-пайплайн монтажа.", "Схема с Remotion проще — сначала её.", "", "Запасной вариант ИИ-монтажа."],
+["video", "last30days-skill", "https://github.com/mvanhorn/last30days-skill", "CC", "later", "Что обсуждали по теме за месяц в Reddit, X, YouTube.", "Для идей видео. Нужны ключи.", "", "Узнать, о чём сейчас говорят, — идеи для видео."],
+["video", "Seedance 2.5", "https://www.google.com/search?q=Seedance+2.5", "Web", "care", "ИИ-видео с управлением движением.", "Платно. Только через официальный сервис, не перепродавцов.", "seedance", "ИИ-вставки в ролики, если появится бюджет."],
+["video", "VoiceStudio", "https://github.com/debpalash/voicestudio", "ПК", "no", "Локальная замена ElevenLabs: клон голоса, дубляж.", "Нужна видеокарта — ноутбук не потянет.", "voicestudio", "Клон голоса — если будет ПК с видеокартой."],
+["video", "FreeVideo", "https://github.com/FlashML-org/FreeVideo", "ПК", "no", "Генерация видео локально через ComfyUI.", "Нужно 8+ ГБ видеопамяти. Мимо.", "", "Генерация видео — если будет мощный ПК."],
+["agents", "handoff.md", "", "App", "take", "Конец сессии: «Создай handoff.md: цель, состояние, файлы, что изменилось, что пробовал, что не сработало». Новая: «Читай handoff.md и продолжай».", "Лучшее из всего: бесплатно, уже сейчас, работает и между Claude и Gemini.", "handoff", "Продолжить длинный проект в новом чате без потери контекста."],
+["agents", "Context7", "https://context7.com", "App", "take", "Коннектор со свежей документацией библиотек.", "Код под актуальные Next.js, Expo, AI SDK. Подключи в Connectors.", "", "Код по свежей документации Next.js, Expo, AI SDK."],
+["agents", "ai-memory", "https://github.com/akitaonrails/ai-memory", "CC", "later", "Общая память для Claude Code, Gemini CLI, Codex в Markdown под Git.", "Автоматический handoff. Windows — экспериментально.", "", "Общая память между Claude, Gemini и Codex."],
+["agents", "claude-code-setup", "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup", "CC", "later", "Официальный плагин: смотрит проект и советует MCP, хуки, скилы.", "Первое, что ставить в Claude Code.", "", "Быстро настроить Claude Code под проект."],
+["agents", "andrej-karpathy-skills", "https://github.com/multica-ai/andrej-karpathy-skills", "CC", "later", "Короткие правила: думай, проще, правь точечно.", "Почти без расхода токенов. Да.", "", "Меньше лишних правок и ошибок от агента."],
+["agents", "ponytail", "https://github.com/DietrichGebert/ponytail", "CC", "later", "Заставляет агента писать меньше лишнего кода.", "Для vibe coding полезен.", "", "Короткий чистый код при vibe coding."],
+["agents", "superpowers / agent-skills", "https://github.com/obra/superpowers", "CC", "later", "TDD, отладка, планирование (obra или addyosmani).", "Брать одно из двух.", "", "Тесты и отладка, когда проект станет большим."],
+["agents", "Modern Web Guidance", "https://github.com/GoogleChrome/modern-web-guidance", "CC", "later", "Скилы от команд Chrome, Edge, Firefox и MDN про современный HTML и CSS.", "Для Web Core и Next.js — да, как появится Claude Code.", "", "Современный HTML и CSS для Web Core и сайтов."],
+["agents", "t3code", "https://github.com/pingdotgg/t3code", "CC", "later", "Управлять Claude Code и Codex с телефона или другого ПК.", "Удобно, когда агент работает долго.", "t3code", "Следить за агентом с телефона, пока он работает."],
+["agents", "Gemini CLI", "https://github.com/google-gemini/gemini-cli", "CC", "later", "Бесплатный агент Google в терминале.", "Запасной, когда кончился лимит Claude.", "", "Запасной агент, когда кончился лимит Claude."],
+["agents", "OpenCode", "https://opencode.ai", "CC", "later", "Терминальный агент, сам работает с OpenRouter.", "Проще гайда с OmniRoute, если нужны бесплатные модели.", "", "Агент на бесплатных моделях."],
+["agents", "Task Observer", "https://github.com/rebelytics/one-skill-to-rule-them-all", "App", "later", "Улучшает скилы по твоим правкам.", "Когда своих скилов станет больше.", "", "Скилы сами учатся на твоих правках."],
+["agents", "markitdown", "https://github.com/microsoft/markitdown", "CC", "later", "PDF, Word, Excel, PPT → Markdown для ИИ.", "Когда агенту надо кормить документы.", "", "Скормить ИИ учебник, PDF или презентацию."],
+["agents", "oh-my-claudecode", "https://github.com/Yeachan-Heo/oh-my-claudecode", "CC", "later", "Оркестрация агентов, роутинг моделей, обещают −30–50% токенов.", "Большая сборка — только если станет не хватать лимита.", "omc", "Экономить лимит на больших проектах."],
+["agents", "Claude Code + OmniRoute", "https://github.com/diegosouzapw/OmniRoute", "CC", "care", "Гайд: Claude Code через шлюз на бесплатных моделях NVIDIA и OpenRouter.", "Запасной вариант. Есть баг-репорт про сломанные вызовы инструментов, модели слабее, NVIDIA собирает запросы.", "", "Claude Code бесплатно, если закончится подписка."],
+["agents", "llm-council-cc", "https://github.com/Carlos-Padilla-Bravo/llm-council-cc", "CC", "care", "5 советников спорят, председатель выносит вердикт.", "Совсем свежий, 0 звёзд — сначала прочитать код.", "llm-council", "Несколько ИИ спорят над сложным вопросом."],
+["agents", "jailbreak-archives", "https://github.com/e2sy/jailbreak-archives", "Web", "care", "Архив промптов для обхода ограничений моделей.", "Решать тебе, но за это банят аккаунты, а у тебя на Claude и Gemini подписки.", "jailbreak", "Изучать, как ломают защиту моделей, — тема безопасности ИИ."],
+["agents", "stitch-skills", "https://github.com/google-labs-code/stitch-skills", "CC", "no", "Дизайн-скилы под Stitch MCP от Google Labs.", "Дублирует то, что уже стоит.", "stitch", "Дизайн интерфейсов через Google Stitch."],
+["agents", "Большие сборки", "https://github.com/affaan-m/everything-claude-code", "CC", "no", "ECC, gstack, get-shit-done, BMAD-METHOD.", "Для команд. Засорят контекст и съедят лимит.", "", "Командная разработка больших продуктов."],
+["agents", "claude-mem, Headroom, Graphify, Understand-Anything", "https://github.com/thedotmack/claude-mem", "CC", "no", "Автопамять, прокси-сжатие контекста, графы кода.", "Тяжело для ноута или избыточно для маленьких проектов. Хватит handoff.md.", "", "Память и экономия токенов на больших проектах."],
+["agents", "humanizer, caveman", "https://github.com/blader/humanizer", "App", "no", "Делать текст «человечнее» / отвечать «пещерно» ради токенов.", "Правила под английский; тебе нужны понятные ответы.", "", "Тексты «как у человека» или экономия токенов."],
+["agents", "ts-rust, rust-anything", "https://github.com/erkamyaman/rust-anything", "CC", "no", "Перенос кода на Rust.", "Не твоя задача сейчас.", "ts-rust", "Переписать проект на Rust ради скорости."],
+["api", "Google AI Studio", "https://aistudio.google.com", "API", "take", "Бесплатный ключ Gemini и голос TTS.", "Основа для ботов вместе с OpenRouter.", "", "Ключ Gemini для бота и бесплатная озвучка."],
+["api", "Groq", "https://groq.com", "API", "take", "Очень быстрые бесплатные модели.", "Для коротких ответов в ботах.", "", "Мгновенные ответы в боте."],
+["api", "free-llm-api-resources", "https://github.com/cheahjs/free-llm-api-resources", "Web", "take", "Список провайдеров с бесплатными лимитами.", "Открывать, когда нужен ещё один запасной сервис.", "", "Найти ещё один бесплатный API, когда кончился лимит."],
+["api", "NVIDIA Build", "https://build.nvidia.com", "API", "care", "Бесплатные модели, например Nemotron 3 Super с инструментами.", "Бесплатный endpoint собирает запросы — без личных данных.", "", "Сильные модели бесплатно для тестов."],
+["api", "freellmapi", "https://github.com/tashfeenahmed/freellmapi", "ПК", "later", "Шлюз: свои бесплатные ключи → один адрес, ротация при лимите.", "Изучить роутер как образец. Установка curl | bash — читать скрипт.", "", "Один адрес для всех бесплатных ключей бота."],
+["api", "DeepSeek", "https://platform.deepseek.com", "API", "later", "Дешёвые сильные модели.", "Через OpenRouter бывает бесплатно.", "", "Дешёвая сильная модель для кода и бота."],
+["api", "GLM-5.4", "https://z.ai", "API", "later", "Новая модель Z.ai: картинки, контекст 1М, код.", "Пока только в платном Coding plan.", "", "Модель для кода с огромным контекстом."],
+["api", "straitly.ai, nicrron.ai", "", "Web", "no", "«Халявные» кредиты: трюк с кодом в консоли и новыми почтами и картами.", "Абуз промо: бан и карта у неизвестного сервиса. Модели «до Opus» через перепродавца — твои запросы у чужих.", "", "Бесплатный доступ к сильным моделям."],
+["api", "Каталог моделей «без цензуры»", "https://uncensored-ai-free.pages.dev", "ПК", "no", "Подбор локальных моделей под видеопамять, через Ollama.", "Нет видеокарты — не запустится нормально.", "", "Подобрать локальную модель под мощный ПК."],
+["api", "llama-modchip, smolmaxxing", "https://github.com/synchopate/llama-modchip", "ПК", "no", "Огромные модели на процессоре и на старых телефонах.", "64 ГБ ОЗУ или эксперименты для энтузиастов.", "", "Эксперименты с большими моделями на слабом железе."],
+["search", "Keenable", "https://keenable.ai", "API", "take", "Поиск и чтение страниц для агентов: 100 000 запросов в месяц без карты, MCP, пакет для AI SDK.", "Лучший бесплатный поиск для своих ботов.", "", "Бот сам ищет в интернете: погода, новости, факты."],
+["search", "Firecrawl", "https://firecrawl.dev", "API", "later", "Сайт → чистый текст; 1000 кредитов в месяц без карты.", "Когда боту надо читать конкретные сайты.", "", "Бот читает любой сайт целиком."],
+["search", "Speechmatics", "https://www.speechmatics.com", "API", "later", "Распознавание речи; по посту $100 стартовых кредитов.", "Для голосового ввода. Сумму проверить при регистрации.", "", "Голосовые сообщения в боте → текст."],
+["search", "Soniox, OpenAI Whisper", "https://soniox.com", "API", "later", "Распознавание речи.", "Альтернативы Speechmatics.", "", "Голосовые сообщения в боте → текст."],
+["search", "Exa", "https://exa.ai", "API", "later", "Поиск для агентов.", "Keenable щедрее.", "", "Поиск для агента."],
+["search", "Yogurt", "https://github.com/FrigadeHQ/yogurt", "ПК", "no", "Запись созвонов и конспекты локально.", "Минимум 8 ГБ ОЗУ — вся память ноутбука.", "", "Конспект созвона или пары."],
+["pc", "Ninite", "https://ninite.com", "Web", "take", "Один установщик для Node.js, Git, Python, VS Code, OBS без рекламы.", "Первый шаг к Claude Code.", "", "Поставить Node, Git, Python и VS Code одним кликом."],
+["pc", "uBlock Origin", "https://addons.mozilla.org/firefox/addon/ublock-origin/", "ПК", "take", "Блокировщик рекламы, есть в Firefox на Android.", "Ставь везде.", "ublock", "Без рекламы на сайтах и YouTube."],
+["pc", "EXIFdata", "https://www.exifdata.com", "Web", "take", "Показывает и удаляет метаданные фото: GPS, устройство, дату.", "Перед тем как кидать фото в сеть.", "", "Убрать геолокацию с фото перед публикацией."],
+["pc", "Maigret, Intelligence X", "https://github.com/soxoj/maigret", "ПК", "later", "Где зарегистрирован ник; в каких утечках почта.", "Только про себя. Найденные пароли не проверять входом.", "", "Проверить, где засвечены твой ник и почта."],
+["pc", "DNSDumpster, Dorks, WhatIsMyIP", "https://dnsdumpster.com", "Web", "later", "Поддомены своего сайта, продвинутые поисковые запросы, что видно по твоему IP.", "Для своих сайтов и проверки себя. IP показывает город примерно, не адрес.", "", "Проверить свой сайт и что о тебе видно по IP."],
+["pc", "Tor и I2P", "https://www.torproject.org", "ПК", "later", "Анонимные сети.", "Знать полезно; на каждый день не нужно.", "tor-i2p", "Приватность и доступ к заблокированным сайтам."],
+["pc", "Tails", "https://tails.net", "ПК", "later", "Система с флешки, не оставляет следов.", "Для особых случаев.", "tails", "Безопасный компьютер с флешки."],
+["pc", "Whonix", "https://whonix.org", "ПК", "later", "Система, где весь трафик идёт через Tor.", "Нужна виртуалка — тяжело для 8 ГБ.", "whonix", "Максимальная анонимность."],
+["pc", "WordCraft, GridCraft, DeckCraft", "https://github.com/storytold/wordcraft", "ПК", "later", "Открытые аналоги Word, Excel, PowerPoint с CLI и MCP.", "WordCraft рабочий, остальные альфа.", "", "Офисные документы через ИИ-агента."],
+["pc", "Lampa + TorrServe на Android TV", "https://github.com/YouROK/TorrServer", "ПК", "later", "Гайд для ассистента: ADB, лаунчер, сервер на ПК.", "Аккуратный: подтверждения, откаты. Только для контента с правами.", "", "Фильмы и сериалы на телевизоре."],
+["pc", "Obscura, Camoufox", "https://github.com/h4ckf0r0day/obscura", "ПК", "no", "Лёгкие браузеры с антидетектом для агентов.", "Антидетект часто против правил сайтов.", "", "Браузер для агента-парсера."],
+["pc", "ARTEX, Strix, Codex Security", "https://github.com/BaaRai/ARTEX", "ПК", "no", "ИИ-пентест своих приложений.", "Docker, ключи, тяжело. Пока не нужно.", "", "Проверить свой сайт или бота на дыры."],
+["learn", "Copilot-суфлёр", "https://github.com/Magerko/copilot", "ПК", "care", "Слушает вопросы и в реальном времени подсказывает ответы на собеседовании или экзамене.", "Для тренировки — да: прогнать себя перед собеседованием, защитой или устным экзаменом. Включать тайком на настоящем экзамене — это списывание: преподаватели такое ловят, бывает отчисление.", "", "Репетиция собеседования, защиты проекта или устного экзамена."],
+["agents", "Claude Code", "https://docs.claude.com", "CC", "take", "Агент Claude в терминале, входит в подписку Pro.", "Следующий большой шаг: без него не работают половина карточек «Позже». Ставь через Ninite: Node.js и Git.", "", "Claude сам пишет и запускает код в твоих проектах."],
+["agents", "anthropics/skills", "https://github.com/anthropics/skills", "Web", "later", "Официальные примеры скилов Anthropic.", "Образец, как писать свои SKILL.md. Docx, pdf, pptx, xlsx уже есть в приложении.", "", "Научиться писать свои скилы."],
+["agents", "claude council (hex)", "https://github.com/hex/claude-council", "CC", "later", "Несколько моделей (Gemini, OpenAI, Grok, Perplexity) отвечают параллельно и сверяются.", "Платно у каждого провайдера. Для важных решений, не для каждого вопроса.", "", "Мнение нескольких ИИ перед важным решением."],
+["agents", "Entire (Checkpoints)", "https://entire.io", "CC", "later", "Журнал работы агентов в Git: промпты, токены, инструменты; Claude Code и Gemini.", "Удобно смотреть, что делал каждый агент. Ближе к журналу, чем к памяти.", "", "Посмотреть, что делал агент и сколько потратил."],
+["agents", "career-ops", "https://github.com/career-ops-hq/career-ops", "CC", "later", "Поиск вакансий, сравнение с резюме, адаптация CV и писем, подготовка к собеседованию.", "Пригодится, когда будешь искать первую работу или стажировку.", "", "Резюме и подготовка к первой работе или стажировке."],
+["agents", "Perplexity MCP", "https://www.npmjs.com/package/@perplexity-ai/mcp-server", "CC", "no", "Поиск через Perplexity для агента.", "Нужен платный ключ, а поиск у Claude уже есть. Keenable бесплатно.", "", "Поиск с источниками для агента."],
+["agents", "Composio", "https://github.com/ComposioHQ/composio", "CC", "no", "Тысячи интеграций через их сервис.", "Доступы к аккаунтам идут через чужую компанию; нужные коннекторы уже подключены напрямую.", "", "Подключить агента к сотням сервисов разом."],
+["agents", "Agent-Reach", "https://github.com/Panniantong/Agent-Reach", "CC", "no", "Даёт агенту читать соцсети и YouTube.", "Для соцсетей нужны твои куки; установка выполняет команды из удалённого файла.", "", "Агент читает соцсети и YouTube."],
+["agents", "Flamerix gist", "https://gist.github.com/flamerix-ai", "CC", "no", "Патч Claude Code: отключает фоновые запросы статуса агентов.", "Это не скил, поэтому zip «без файла». На Windows скорее всего не сработает.", "", "Убрать лишние фоновые запросы Claude Code."],
+["agents", "mattpocock/skills", "https://github.com/mattpocock/skills", "CC", "no", "Скилы Мэтта Покока.", "Заточены под TypeScript, у тебя JS.", "", "Проекты на TypeScript."],
+["agents", "Дизайн-скилы-дубли", "https://github.com/pbakaus/impeccable", "App", "no", "impeccable, taste-skill, ui-ux-pro-max, oil ui (ui-ux-guide), stitch.", "Повторяют frontend-design и better-*. Лишние скилы мешают выбирать нужный.", "", "Дизайн интерфейсов."],
+["agents", "ppt-master, diagram-design, marketingskills", "https://github.com/coreyhaines31/marketingskills", "CC", "no", "Презентации, диаграммы, маркетинг.", "Не твои задачи; презентации уже умеет приложение.", "", "Презентации, диаграммы, маркетинг."],
+["agents", "Не проверено", "", "Web", "care", "archify (tt-a1i), morlurto/rea., i-have-adhd, console.river.ai, remade.wiki.", "Не нашёл по этим названиям — скинь точные ссылки, проверю.", "", "Разберу, как только скинешь ссылки."],
+["video", "coop-anything", "https://github.com/cranebeaker/coop-anything", "CC", "no", "Мультиплеер в одиночные игры через Claude Code.", "Реверс-инжиниринг игр; с Fortnite и PS5 не связано.", "", "Поиграть в одиночную игру вдвоём — для фана."],
+["video", "scroll-world", "https://github.com/oso95/scroll-world", "CC", "no", "Лендинг с 3D-полётом камеры при прокрутке.", "Видео генерируются за платные кредиты, нужны ffmpeg и Python.", "", "Эффектный 3D-лендинг для портфолио."],
+["video", "draw-ui, open-design", "https://github.com/nexu-io/open-design", "CC", "no", "Рисование макетов и дизайн-платформа на своих ключах.", "Платные ключи или их облако; дизайн уже есть в Claude.", "", "Рисовать макеты интерфейсов."],
+["video", "Adobe Creative Cloud", "https://en.wikipedia.org/wiki/Adobe_Creative_Cloud", "ПК", "no", "Photoshop, Premiere и остальное по подписке.", "Платно и тяжело для ноутбука. Canva и ИИ-монтаж закрывают задачи.", "", "Если пойдёшь в профессиональный монтаж и дизайн."],
+["api", "openkodo.dev", "https://openkodo.dev", "API", "care", "Дешёвый аналог OpenCode: $10 без карты и номера, только DeepSeek, лимит $2 за 5 часов.", "Неизвестный перепродавец: ок для экспериментов, личные данные и ключи туда не давай.", "", "Дешёвый агент для экспериментов."],
+["api", "Offloop со «сгенерированной картой»", "", "Web", "no", "Триал GPT через карту, сгенерированную по BIN.", "Сгенерированная карта — это уже мошенничество, не просто абуз. Не советую ни в каком виде.", "", "Бесплатный триал GPT."],
+["api", "Абуз кредитов на фейковые номера", "", "Web", "no", "Новый аккаунт на бесплатный номер, когда кончились кредиты.", "Нарушает правила сервиса; одноразовые номера часто чужие. Не стоит.", "", "Бесконечные пробные кредиты."],
+["search", "requests + BeautifulSoup", "https://pypi.org/project/beautifulsoup4/", "Py", "take", "Скачать страницу и достать из неё нужное.", "С них начинать парсинг в Python, проще ничего нет.", "", "Собрать расписание, цены или новости с сайта."],
+["search", "httpx, lxml, Parsel", "https://www.python-httpx.org", "Py", "later", "Асинхронные запросы, быстрый разбор HTML, XPath и CSS-селекторы.", "Когда requests и BeautifulSoup станет мало.", "", "Быстро парсить много страниц."],
+["search", "Playwright", "https://playwright.dev", "Py", "later", "Настоящий браузер из кода для сайтов на JavaScript; есть MCP от Microsoft.", "Для тестов своих сайтов и игр. Браузер ест память.", "", "Автотесты своего сайта или игры, парсинг сложных сайтов."],
+["search", "Crawlee", "https://crawlee.dev", "Py", "later", "Фреймворк для больших обходов сайтов.", "Для серьёзных проектов, не для старта.", "", "Обойти целый сайт и собрать данные."]
+];
+if(window.EXTRA)D.push(...window.EXTRA);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IDS=CATS.map(c=>c[0]);
+let st={cat:"all",v:"any",q:"",sort:"v"},view=[];
+try{Object.assign(st,JSON.parse(localStorage.getItem("baza3")||"{}"))}catch(e){}
+const hh=location.hash.slice(1);if(IDS.includes(hh))st.cat=hh;
+const save=()=>{try{localStorage.setItem("baza3",JSON.stringify({cat:st.cat,v:st.v,sort:st.sort}))}catch(e){}};
+const host=u=>{try{const x=new URL(u);return x.hostname.replace("www.","")+x.pathname.replace(/\/$/,"")}catch(e){return"приём, без ссылки"}};
+const ini=n=>n.replace(/[^A-Za-zА-Яа-яЁё0-9 ]/g," ").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const inCat=d=>st.cat==="all"||d[0]===st.cat;
+const UPL=["handoff","montage-tools","montage-brand"];
+const MS="s0.wp.com/mshots";
+function srcs(d){
+ const L=[],u=d[2];let m;
+ if(d[7]&&UPL.includes(d[7]))L.push(`img/${d[7]}.jpg`);
+ if(u&&(m=u.match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/)))L.push(`https://opengraph.githubassets.com/1/${m[1]}/${m[2]}`);
+ if(u&&!/github\.com|google\.com\/search|wikipedia/.test(u))L.push(`https://${MS}/v1/${encodeURIComponent(u)}?w=800&h=450`);
+ if(d[7]&&!UPL.includes(d[7])&&!location.hostname.endsWith("vercel.app"))L.push(`img/${d[7]}.jpg`);
+ return L;
+}
+const fav=u=>{try{return `https://www.google.com/s2/favicons?sz=64&domain=${new URL(u).hostname}`}catch(e){return""}};
+const cover=d=>{const f=d[2]?fav(d[2]):"";return `<div class="cover c-${d[4]}">${f?`<img class="fav" src="${f}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div class="nm">${esc(d[1])}</div>${d[2]?`<span>${esc(host(d[2]))}</span>`:""}</div>`};
+function shot(d,big){const L=srcs(d);return L.length?`<img src="${esc(L[0])}" data-alt="${esc(L.slice(1).join("|"))}" data-k="${D.indexOf(d)}" alt="Превью: ${esc(d[1])}" ${big?"":'loading="lazy"'} referrerpolicy="no-referrer">`:cover(d)}
+function nextSrc(im){if(!im.isConnected)return;const a=(im.dataset.alt||"").split("|").filter(Boolean);
+ if(a.length){im.dataset.alt=a.slice(1).join("|");im.dataset.r="0";im.src=a[0]}else{const d=D[+im.dataset.k];if(d)im.outerHTML=cover(d)}}
+document.addEventListener("error",e=>{const im=e.target;if(im.tagName!=="IMG"||im.classList.contains("fav")||!im.dataset.k)return;nextSrc(im)},true);
+document.addEventListener("load",e=>{const im=e.target;if(im.tagName!=="IMG"||!im.src.includes(MS))return;
+ if(im.naturalWidth===800)return;const r=+(im.dataset.r||0);
+ if(r<5){im.dataset.r=r+1;setTimeout(()=>{if(im.isConnected)im.src=im.src.replace(/&r=\d+$/,"")+"&r="+(r+1)},3500)}else nextSrc(im)},true);
+const tags=d=>`<span class="v v-${d[4]}">${VER[d[4]][0]}</span>`+d[3].split(" ").map(x=>`<span class="w">${esc(x)}</span>`).join("");
+const cnt=k=>k==="all"?D.length:D.filter(d=>d[0]===k).length;
+const vcnt=k=>D.filter(d=>inCat(d)&&(k==="any"||d[4]===k)).length;
+const VL=()=>[["any","Все вердикты"],...Object.entries(VER).map(([k,v])=>[k,v[0]])];
+function nav(){
+ $("#cats").innerHTML=CATS.map(([k,n])=>`<button aria-pressed="${st.cat===k}" data-c="${k}">${esc(n)}<span class="cnt">${cnt(k)}</span></button>`).join("");
+ $("#vers").innerHTML=VL().map(([k,n])=>`<button aria-pressed="${st.v===k}" data-v="${k}"><span>${k==="any"?"":`<i class="dot d-${k}"></i>`}${esc(n)}</span><span class="cnt">${vcnt(k)}</span></button>`).join("");
+ $("#mcats").innerHTML=CATS.map(([k,n])=>`<button aria-pressed="${st.cat===k}" data-c="${k}">${esc(n)}<span class="n">${cnt(k)}</span></button>`).join("");
+ $("#mvers").innerHTML=VL().map(([k,n])=>`<button aria-pressed="${st.v===k}" data-v="${k}">${esc(n)}<span class="n">${vcnt(k)}</span></button>`).join("");
+ $("#sortb").textContent=st.sort==="a"?"А–Я":"По вердикту";
+ const a=$("#mcats [aria-pressed=true]");if(a)a.scrollIntoView({inline:"center",block:"nearest"});
+}
+function render(){
+ const q=st.q.toLowerCase().trim();
+ view=D.filter(d=>inCat(d)&&(st.v==="any"||d[4]===st.v)&&(!q||(d[1]+" "+d[5]+" "+d[6]+" "+d[8]+" "+d[3]+" "+d[2]).toLowerCase().includes(q)));
+ view.sort(st.sort==="a"?(a,b)=>a[1].localeCompare(b[1],"ru"):(a,b)=>VER[a[4]][1]-VER[b[4]][1]||a[1].localeCompare(b[1],"ru"));
+ const c=CATS.find(x=>x[0]===st.cat);$("#title").textContent=c[0]==="all"?"Всё полезное":c[1];
+ $("#found").textContent=view.length?`Показано: ${view.length}`:"";
+ $("#grid").innerHTML=view.length?view.map((d,i)=>`<button class="card" data-i="${i}"><div class="shot">${shot(d)}</div><div class="body"><div class="tg">${tags(d)}</div><h3>${esc(d[1])}</h3><p class="use"><b>Пригодится:</b> ${esc(d[8])}</p><p class="opl"><span>${esc(d[6])}</span></p></div></button>`).join(""):`<div class="empty">Ничего не нашлось. Сбрось фильтр или поиск.</div>`;
+}
+const up=()=>scrollTo({top:0});
+function all(){nav();render()}
+let cur=-1,last=null;
+function open(i){cur=i;const d=view[i];if(!d)return;
+ $("#box").innerHTML=`<button class="x" id="x" aria-label="Закрыть">×</button><div class="shot">${shot(d,1)}</div><div class="body"><div class="tg">${tags(d)}</div><h3 id="sh-t">${esc(d[1])}</h3><p class="what">${esc(d[5])}</p><p class="use"><b>Пригодится:</b> ${esc(d[8])}</p><p class="opl"><strong>Моё мнение:</strong> <span>${esc(d[6])}</span></p>${d[2]?`<a class="go" href="${esc(d[2])}" target="_blank" rel="noopener">Открыть ↗</a>`:""}<div class="nav2"><button id="pv">← Предыдущая</button><button id="nx">Следующая →</button></div></div>`;
+ $("#sheet").classList.add("on");document.body.style.overflow="hidden";$("#box").scrollTop=0;$("#x").focus();
+}
+function close(){$("#sheet").classList.remove("on");document.body.style.overflow="";cur=-1;if(last)last.focus({preventScroll:true})}
+$("#sheet").addEventListener("click",e=>{const id=e.target.id;if(id==="sheet"||id==="x")close();else if(id==="pv")open((cur-1+view.length)%view.length);else if(id==="nx")open((cur+1)%view.length)});
+addEventListener("keydown",e=>{if(cur<0)return;if(e.key==="Escape")close();if(e.key==="ArrowRight")open((cur+1)%view.length);if(e.key==="ArrowLeft")open((cur-1+view.length)%view.length)});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".card");if(!b)return;last=b;open(+b.dataset.i)});
+const pick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.c){st.cat=b.dataset.c;try{history.replaceState(null,"",st.cat==="all"?location.pathname:"#"+st.cat)}catch(x){}}
+ if(b.dataset.v)st.v=b.dataset.v;save();all();up()};
+["#cats","#vers","#mcats","#mvers"].forEach(s=>$(s).addEventListener("click",pick));
+$("#q").addEventListener("input",e=>{st.q=e.target.value;render();up()});
+$("#sortb").addEventListener("click",()=>{st.sort=st.sort==="a"?"v":"a";save();nav();render();up()});
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(IDS.includes(k)&&k!==st.cat){st.cat=k;all();up()}});
+all();
+}
+</script>
+</body>
+</html>
