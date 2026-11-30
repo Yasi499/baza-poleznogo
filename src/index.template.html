@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>База полезного — инструменты и скилы с вердиктом</title>
+<meta name="description" content="128 инструментов, скилов и сайтов с вердиктом: брать, позже, осторожно или не надо. Проверено на слабом ноутбуке: Python, боты, сайты, видео.">
+<meta name="theme-color" content="#171513">
+<meta property="og:type" content="website">
+<meta property="og:title" content="База полезного">
+<meta property="og:description" content="Каталог инструментов, скилов и сайтов с вердиктом: брать или нет. Без воды и рекламы.">
+<meta property="og:url" content="https://baza-poleznogo.vercel.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#141210;--panel:#1f1c19;--ink:#efebe6;--mute:#a8a199;--line:#34302b;
+--brick:#c8371e;--brick-ink:#e8735a;--brick-soft:#36190f;--cover:#28241f;--shade:rgba(10,9,8,.62)}
+@media(prefers-color-scheme:light){:root{--bg:#e7e4df;--panel:#fff;--ink:#141210;--mute:#5f5a54;--line:#d2cdc6;
+--brick:#c8371e;--brick-ink:#a52c15;--brick-soft:#f6ddd6;--cover:#dcd7cf;--shade:rgba(30,26,22,.45)}}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}
+html.locked,html.locked body{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brick-ink);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:262px minmax(0,1fr);gap:36px;max-width:1360px;margin:0 auto;padding:28px max(3vw,16px) 64px}
+aside{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding-right:2px;scrollbar-width:thin}
+.brand{display:block;font-weight:800;font-size:23px;line-height:1.05;letter-spacing:-.02em;text-decoration:none;margin:0 0 6px}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 20px;max-width:24ch}
+.lbl{font-size:12px;color:var(--mute);margin:18px 0 6px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.list{display:flex;flex-direction:column;gap:1px}
+.list button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 11px;border-radius:9px;cursor:pointer;font-weight:500;font-size:15px}
+.list button:hover{background:var(--panel)}
+.list button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cnt{font-size:12.5px;font-variant-numeric:tabular-nums;opacity:.6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.d-take{background:var(--brick)}.d-have{background:var(--ink)}.d-later{border:1.5px solid var(--ink)}.d-care{border:1.5px dashed var(--brick-ink)}.d-no{background:var(--cover);border:1px solid var(--mute)}
+.ghost{all:unset;box-sizing:border-box;display:block;margin-top:22px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;width:100%}
+.ghost:hover{border-color:var(--ink)}
+.upd{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.45}
+main{min-width:0}
+.hero{margin:0 0 22px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.02;margin:0 0 10px;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.lede{margin:0;color:var(--mute);font-size:16px;max-width:62ch}
+.head{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;margin:0 0 4px}
+.search{display:flex;gap:8px;align-items:center}
+.search input{flex:1;font-size:16px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);min-width:0}
+.search input::placeholder{color:var(--mute)}
+.sortb{flex:none;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;white-space:nowrap}
+.rail{display:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 28px 2px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.rail::-webkit-scrollbar{display:none}
+.rail button{flex:none;font-size:14px;font-weight:500;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);white-space:nowrap;scroll-snap-align:center}
+.rail button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rail.vr button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.rail .n{color:inherit;font-size:12px;margin-left:5px;opacity:1}
+.found{font-size:13.5px;color:var(--mute);margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));gap:12px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 13px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:transform .14s,border-color .14s}
+.card:hover{transform:translateY(-2px);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.tg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:22px}
+.v{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;line-height:1.5}
+.v-take{background:var(--brick);color:#fff}
+.v-have{background:var(--ink);color:var(--bg)}
+.v-later{border:1px solid var(--ink);color:var(--ink)}
+.v-care{border:1px dashed var(--brick-ink);color:var(--brick-ink)}
+.v-no{background:var(--cover);color:var(--mute)}
+.w{font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+h2{margin:0;font-size:17px;line-height:1.22;font-weight:700;letter-spacing:-.01em}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline;text-underline-offset:2px}
+.what{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.86;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.use{margin:auto 0 0;padding-top:2px;font-size:12.5px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.use b{color:var(--ink);font-weight:600}
+.empty{padding:44px 20px;text-align:center;color:var(--mute);background:var(--panel);border-radius:14px;border:1px dashed var(--line)}
+.empty button{all:unset;box-sizing:border-box;cursor:pointer;margin-top:12px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);color:var(--ink);min-height:40px;display:inline-flex;align-items:center}
+.guide{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,28px)}
+.guide summary{font-size:19px;font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.guide h3{margin:20px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.guide ol{margin:0;padding-left:1.25em}
+.guide li{margin:5px 0;font-size:15px}
+code{font-size:13.5px;background:var(--cover);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:var(--shade);padding:18px}
+.sheet.on{display:flex}
+.box{background:var(--panel);border-radius:18px;max-width:680px;width:100%;max-height:calc(100vh - 36px);overflow:auto;position:relative;overscroll-behavior:contain}
+.box .shot{position:relative;background:var(--cover);border-bottom:1px solid var(--line);height:min(34vh,300px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.box .shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.box .shot.fb{height:150px}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:16px 18px;background:linear-gradient(135deg,var(--cover),var(--panel))}
+.cover .nm{font-size:21px;line-height:1.12;font-weight:800;letter-spacing:-.01em}
+.cover span{font-size:12px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.box h2{font-size:25px;line-height:1.15;letter-spacing:-.02em}
+.k{margin:0 0 3px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.box p{margin:0;font-size:15.5px;line-height:1.5}
+.op{background:var(--brick-soft);border-radius:11px;padding:12px 14px}
+.op .k{color:var(--brick-ink)}
+.risk{border:1px dashed var(--brick-ink);border-radius:11px;padding:11px 13px;font-size:14.5px;line-height:1.45}
+.risk .k{color:var(--brick-ink)}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;align-self:flex-start}
+.nav2{display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
+.nav2 button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.nav2 button:hover{border-color:var(--ink)}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 1px 8px rgba(0,0,0,.35);font-size:22px;z-index:3;line-height:1}
+@media(max-width:1100px){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:14px}
+ aside{display:none}
+ .rail{display:flex}
+ .head{padding-top:4px}
+ .hero{margin-bottom:12px}
+ .rail+.rail{margin-top:6px}
+}
+@media(max-width:600px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:11px 11px 10px;gap:5px;border-radius:12px}
+ h2{font-size:15px}
+ .what{-webkit-line-clamp:3;font-size:12.5px}
+ .use{-webkit-line-clamp:2;font-size:11.5px}
+ .sortb{padding:0 10px;font-size:13px}
+ .sheet{padding:0;align-items:flex-end}
+ .box{border-radius:18px 18px 0 0;max-height:94vh}
+ .body{padding:16px 16px 18px}
+ .box h2{font-size:22px}
+}
+@media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+ <a class="brand" href="./">База полезного</a>
+ <p class="sub">Инструменты, скилы и сайты с вердиктом: брать или нет.</p>
+ <nav aria-label="Фильтры">
+  <p class="lbl">Категории</p><div class="list" id="cats"></div>
+  <p class="lbl">Вердикт</p><div class="list" id="vers"></div>
+ </nav>
+ <button class="ghost" id="guideBtn">Как ставить скилы</button>
+ <p class="upd" id="upd"></p>
+</aside>
+<main>
+ <header class="hero">
+  <h1 id="title">Всё полезное</h1>
+  <p class="lede" id="lede"></p>
+ </header>
+ <div class="head">
+  <div class="search">
+   <input type="search" id="q" placeholder="Поиск: монтаж, python, бесплатно…" aria-label="Поиск по базе" autocomplete="off">
+   <button class="sortb" id="sortb"></button>
+  </div>
+  <div class="rail" id="mcats" aria-label="Категории"></div>
+  <div class="rail vr" id="mvers" aria-label="Вердикты"></div>
+ </div>
+ <p class="found" id="found"></p>
+ <div class="grid" id="grid"></div>
+ <details class="guide" id="guide">
+  <summary>Как ставить скилы</summary>
+  <h3>В приложение Claude</h3>
+  <ol>
+   <li>Настройки → Capabilities → включить создание и редактирование файлов.</li>
+   <li>Customize → Skills → «+» → Create skill → Upload a skill.</li>
+   <li>Один скил = один zip: внутри одна папка с файлом SKILL.md, имя папки = имя скила.</li>
+   <li>Здесь работают текстовые скилы. Если скилу нужны ffmpeg, Node, Whisper или Remotion — это для Claude Code.</li>
+  </ol>
+  <h3>В Claude Code</h3>
+  <ol>
+   <li><code>npx skills add автор/репо</code></li>
+   <li>или <code>/plugin marketplace add автор/репо</code>, потом <code>/plugin install имя@маркет</code></li>
+   <li>или папку скила в <code>%USERPROFILE%\.claude\skills\</code> (для всех проектов) или в <code>.claude\skills\</code> проекта.</li>
+   <li>MCP-серверы: <code>claude mcp add имя -- команда</code>. В приложении — только коннекторы.</li>
+  </ol>
+  <h3>Чек-лист перед установкой</h3>
+  <ol>
+   <li>Оригинал: владелец как в посте, звёзды, форки, свежие коммиты. У популярных десятки копий.</li>
+   <li>Прочитать SKILL.md и папку scripts — или кинуть Claude.</li>
+   <li>Что получает: ключи, куки, файлы, интернет? Больше доступа — строже проверка.</li>
+   <li>Потянет ли ноутбук: 8 ГБ ОЗУ, без видеокарты.</li>
+   <li>Не дублирует ли то, что уже стоит.</li>
+   <li>Никаких <code>curl | bash</code> не глядя и отключения антивируса.</li>
+   <li>По одному: поставил → неделя → не помогло → удалил.</li>
+  </ol>
+ </details>
+ <noscript><p class="empty">Для каталога нужен JavaScript.</p></noscript>
+</main>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="box" id="box"></div></div>
+<script>const DATA=/*__DATA__*/;</script>
+<script>
+{
+const VER=DATA.verdicts, CATS=DATA.categories, D=DATA.items;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IDS=CATS.map(c=>c[0]);
+const byId=new Map(D.map(d=>[d.id,d]));
+const host=u=>{try{const x=new URL(u);return x.hostname.replace(/^www\./,"")+x.pathname.replace(/\/$/,"")}catch(e){return""}};
+const UPL=["handoff","montage-tools","montage-brand"];
+const inCat=d=>st.cat==="all"||d.cat===st.cat;
+
+let st={cat:"all",v:"any",q:"",sort:"v"};
+try{Object.assign(st,JSON.parse(localStorage.getItem("baza4")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("baza4",JSON.stringify({cat:st.cat,v:st.v,sort:st.sort}))}catch(e){}};
+
+const cnt=k=>k==="all"?D.length:D.filter(d=>d.cat===k).length;
+const vcnt=k=>D.filter(d=>inCat(d)&&(k==="any"||d.verdict===k)).length;
+const VL=()=>[["any","Все вердикты"],...Object.entries(VER).map(([k,v])=>[k,v.label])];
+
+function nav(){
+ $("#cats").innerHTML=CATS.map(([k,n])=>`<button aria-pressed="${st.cat===k}" data-c="${k}">${esc(n)}<span class="cnt">${cnt(k)}</span></button>`).join("");
+ $("#vers").innerHTML=VL().map(([k,n])=>`<button aria-pressed="${st.v===k}" data-v="${k}"><span>${k==="any"?"":`<i class="dot d-${k}"></i>`}${esc(n)}</span><span class="cnt">${vcnt(k)}</span></button>`).join("");
+ $("#mcats").innerHTML=CATS.map(([k,n])=>`<button aria-pressed="${st.cat===k}" data-c="${k}">${esc(n)}<span class="n">${cnt(k)}</span></button>`).join("");
+ $("#mvers").innerHTML=VL().map(([k,n])=>`<button aria-pressed="${st.v===k}" data-v="${k}">${esc(n)}<span class="n">${vcnt(k)}</span></button>`).join("");
+ $("#sortb").textContent=st.sort==="a"?"По алфавиту ↓":"По вердикту ↓";
+ const a=$("#mcats [aria-pressed=true]");if(a&&a.scrollIntoView)a.scrollIntoView({inline:"center",block:"nearest"});
+}
+
+function card(d,i){
+ return `<article class="card" data-id="${esc(d.id)}" data-i="${i}">
+  <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
+  <h2><a href="#i/${esc(d.id)}" data-open="${i}">${esc(d.name)}</a></h2>
+  <p class="what">${esc(d.what)}</p>
+  <p class="use"><b>Пригодится:</b> ${esc(d.use)}</p>
+ </article>`;
+}
+
+let view=[];
+function render(){
+ const q=st.q.toLowerCase().trim();
+ view=D.filter(d=>inCat(d)&&(st.v==="any"||d.verdict===st.v)&&(!q||(d.name+" "+d.what+" "+d.opinion+" "+d.use+" "+d.how+" "+d.cost+" "+d.where+" "+d.url).toLowerCase().includes(q)));
+ view.sort(st.sort==="a"?(a,b)=>a.name.localeCompare(b.name,"ru"):(a,b)=>VER[a.verdict].order-VER[b.verdict].order||a.name.localeCompare(b.name,"ru"));
+ const c=CATS.find(x=>x[0]===st.cat);
+ $("#title").textContent=c[0]==="all"?"Всё полезное":c[1];
+ $("#found").textContent=q||st.v!=="any"||st.cat!=="all"?`Найдено: ${view.length} из ${D.length}`:`Всего: ${D.length}`;
+ $("#grid").innerHTML=view.length?view.map(card).join(""):`<div class="empty">Ничего не нашлось.<br><button id="reset">Сбросить фильтры</button></div>`;
+ const r=$("#reset");if(r)r.onclick=()=>{st={...st,cat:"all",v:"any",q:""};$("#q").value="";save();all()};
+}
+
+const lede=()=>{
+ const d=DATA.meta.updated.split("-").reverse().join(".");
+ $("#lede").textContent=`${D.length} инструментов, скилов и сайтов с вердиктом: что это, как начать и стоит ли вообще. Под слабый ноутбук — 8 ГБ ОЗУ, без видеокарты. Обновлено ${d}.`;
+ $("#upd").textContent=`Обновлено ${d}. ${D.length} карточек.`;
+};
+
+const up=()=>{const h=$(".head").getBoundingClientRect().top+scrollY-8;if(scrollY>h)scrollTo({top:h,behavior:"smooth"})};
+function all(){nav();render()}
+
+/* ---------- карточка ---------- */
+let lockY=0,cur=-1,lastEl=null;
+const sheet=$("#sheet"),box=$("#box");
+function lock(){lockY=scrollY;document.documentElement.classList.add("locked");document.body.style.position="fixed";document.body.style.top=(-lockY)+"px";document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%"}
+function unlock(){document.documentElement.classList.remove("locked");document.body.style.position="";document.body.style.top="";document.body.style.left="";document.body.style.right="";document.body.style.width="";scrollTo(0,lockY)}
+function srcs(d){const L=[],u=d.url;let m;
+ if(d.img&&UPL.includes(d.img))L.push(`img/${d.img}.jpg`);
+ if(u&&(m=u.match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/)))L.push(`https://opengraph.githubassets.com/1/${m[1]}/${m[2]}`);
+ if(u&&!/github\.com|google\.com\/search|wikipedia/.test(u))L.push(`https://s0.wp.com/mshots/v1/${encodeURIComponent(u)}?w=800&h=450`);
+ if(d.img&&!UPL.includes(d.img))L.push(`img/${d.img}.jpg`);
+ return L;
+}
+function cover(d){return `<div class="cover"><div class="nm">${esc(d.name)}</div>${d.url?`<span>${esc(host(d.url))}</span>`:""}</div>`}
+function shot(d){
+ const L=srcs(d);
+ return `<img src="${esc(L[0])}" data-alt="${esc(L.slice(1).join("|"))}" alt="" referrerpolicy="no-referrer">`;
+}
+function nextImg(im){
+ const a=(im.dataset.alt||"").split("|").filter(Boolean);
+ if(a.length){im.dataset.alt=a.slice(1).join("|");im.src=a[0]}
+ else{const d=byId.get(im.closest(".box").dataset.id);const s=im.closest(".shot");if(d&&s)s.outerHTML=`<div class="shot fb">${cover(d)}</div>`}
+}
+box.addEventListener("error",e=>{const im=e.target;if(im.tagName==="IMG")nextImg(im)},true);
+
+function open(i,keep){
+ const d=view[i];if(!d)return;
+ if(!keep){lastEl=document.activeElement;lock()}
+ cur=i;
+ const prev=box.scrollTop;
+ box.dataset.id=d.id;
+ box.innerHTML=`<button class="x" id="x" aria-label="Закрыть">×</button>
+  ${srcs(d).length?`<div class="shot">${shot(d)}</div>`:""}
+  <div class="body">
+   <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
+   <h2 id="sh-t">${esc(d.name)}</h2>
+   <div><p class="k">Что это</p><p>${esc(d.what)}</p></div>
+   ${d.how?`<div><p class="k">Как начать</p><p>${esc(d.how)}</p></div>`:""}
+   ${d.cost?`<div><p class="k">Цена и лимиты</p><p>${esc(d.cost)}</p></div>`:""}
+   <div><p class="k">Пригодится</p><p>${esc(d.use)}</p></div>
+   <div class="op"><p class="k">Моё мнение</p><p>${esc(d.opinion)}</p></div>
+   ${d.risk?`<div class="risk"><p class="k">На что смотреть</p>${esc(d.risk)}</div>`:""}
+   ${d.url?`<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener">Открыть ${esc(host(d.url))} ↗</a>`:""}
+   <div class="nav2"><button id="pv">← Назад</button><button id="nx">Дальше →</button></div>
+  </div>`;
+ sheet.classList.add("on");
+ box.scrollTop=keep?prev:0;
+ if(!keep){
+  try{history.replaceState(null,"","#i/"+d.id)}catch(e){}
+  $("#x").focus({preventScroll:true});
+ }else{const nx=$("#nx");if(nx)nx.focus({preventScroll:true})}
+}
+function close(){
+ sheet.classList.remove("on");cur=-1;
+ try{history.replaceState(null,"",st.cat==="all"?location.pathname:"#"+st.cat)}catch(e){}
+ unlock();
+ if(lastEl&&lastEl.focus)lastEl.focus({preventScroll:true});
+}
+function flip(step){if(cur<0)return;open((cur+step+view.length)%view.length,true)}
+sheet.addEventListener("click",e=>{
+ const id=e.target.id;
+ if(id==="sheet"||id==="x")close();
+ else if(id==="pv")flip(-1);
+ else if(id==="nx")flip(1);
+});
+addEventListener("keydown",e=>{
+ if(cur<0)return;
+ if(e.key==="Escape")close();
+ else if(e.key==="ArrowRight")flip(1);
+ else if(e.key==="ArrowLeft")flip(-1);
+ else if(e.key==="Tab"){
+  const f=[...box.querySelectorAll("button,a[href]")].filter(x=>x.offsetParent!==null);
+  if(!f.length)return;
+  const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}
+  else if(!e.shiftKey&&(i===f.length-1)){e.preventDefault();f[0].focus()}
+ }
+});
+$("#grid").addEventListener("click",e=>{
+ const a=e.target.closest("[data-open]");
+ if(a){e.preventDefault();const i=+a.dataset.open;lastEl=a;open(i)}
+ else{const c=e.target.closest(".card");if(c)open(+c.dataset.i)}
+});
+
+/* ---------- фильтры ---------- */
+const pick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.c){st.cat=b.dataset.c;try{history.replaceState(null,"",st.cat==="all"?location.pathname:"#"+st.cat)}catch(x){}}
+ if(b.dataset.v)st.v=b.dataset.v;save();all();up()};
+["#cats","#vers","#mcats","#mvers"].forEach(s=>$(s).addEventListener("click",pick));
+let t;const q=$("#q");
+q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{st.q=q.value;render()},90)});
+$("#sortb").addEventListener("click",()=>{st.sort=st.sort==="a"?"v":"a";save();nav();render()});
+$("#guideBtn").addEventListener("click",()=>{const g=$("#guide");g.open=true;g.scrollIntoView({behavior:"smooth",block:"start"})});
+
+function fromHash(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith("i/")){const d=byId.get(h.slice(2));if(d){const i=view.findIndex(x=>x.id===d.id);if(i>=0)open(i);return}}
+ if(IDS.includes(h)){st.cat=h;all()}
+}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h.startsWith("i/"))fromHash();else if(IDS.includes(h)&&h!==st.cat){st.cat=h;all()}});
+
+lede();all();
+if(location.hash)fromHash();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "baza-poleznogo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
