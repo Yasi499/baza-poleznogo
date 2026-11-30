@@ -37,7 +37,7 @@ aside{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);ov
 .list button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cnt{font-size:12.5px;font-variant-numeric:tabular-nums;opacity:.6}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.d-take{background:var(--brick)}.d-have{background:var(--ink)}.d-later{border:1.5px solid var(--ink)}.d-care{border:1.5px dashed var(--brick-ink)}.d-no{background:var(--cover);border:1px solid var(--mute)}
+.d-take{background:var(--brick)}.d-have{background:var(--ink)}.d-later{border:1.5px solid var(--ink)}.d-someday{background:var(--cover);border:1px solid var(--mute)}.d-care{border:1.5px dashed var(--brick-ink)}.d-no{background:var(--cover);border:1px solid var(--mute)}
 .ghost{all:unset;box-sizing:border-box;display:block;margin-top:22px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;width:100%}
 .ghost:hover{border-color:var(--ink)}
 .upd{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.45}
@@ -62,10 +62,17 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.02;margin:0 0 10px;font-weight:8
 .card:hover{transform:translateY(-2px);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 .tg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:22px}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;row-gap:5px;align-items:center}
+.row .thumb{grid-row:1 / span 2}
+.thumb{width:48px;height:48px;border-radius:11px;overflow:hidden;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.av{font-size:18px;font-weight:800;color:var(--mute);text-transform:uppercase;line-height:1}
+.rt{display:flex;flex-direction:column;gap:5px;min-width:0}
 .v{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;line-height:1.5}
 .v-take{background:var(--brick);color:#fff}
 .v-have{background:var(--ink);color:var(--bg)}
 .v-later{border:1px solid var(--ink);color:var(--ink)}
+.v-someday{border:1px solid var(--line);color:var(--mute)}
 .v-care{border:1px dashed var(--brick-ink);color:var(--brick-ink)}
 .v-no{background:var(--cover);color:var(--mute)}
 .w{font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
@@ -116,6 +123,10 @@ code{font-size:13.5px;background:var(--cover);padding:1px 6px;border-radius:5px;
 @media(max-width:600px){
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .card{padding:11px 11px 10px;gap:5px;border-radius:12px}
+ .row{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:5px}
+ .row .tg{display:contents}
+ .row .thumb{width:26px;height:26px;border-radius:7px;order:-1}
+ .row h2{flex:1 1 100%;margin-top:1px}
  h2{font-size:15px}
  .what{-webkit-line-clamp:3;font-size:12.5px}
  .use{-webkit-line-clamp:2;font-size:11.5px}
@@ -215,10 +226,29 @@ function nav(){
  const a=$("#mcats [aria-pressed=true]");if(a&&a.scrollIntoView)a.scrollIntoView({inline:"center",block:"nearest"});
 }
 
+const initial=n=>{const m=String(n||"").match(/[A-Za-zА-Яа-яЁё0-9]/);return m?m[0].toUpperCase():"?"};
+const thumbSrc=d=>{
+ const u=d.url||"";
+ const gh=u.match(/^https:\/\/github\.com\/([^/]+)(\/|$)/);
+ if(gh)return `https://github.com/${gh[1]}.png?size=80`;
+ try{
+  const h=new URL(u).hostname;
+  if(h)return `https://www.google.com/s2/favicons?sz=128&domain=${h}`;
+ }catch(e){}
+ return "";
+};
+const thumb=d=>{
+ const s=thumbSrc(d);
+ return `<span class="thumb" data-n="${esc(d.name)}">${s?`<img src="${esc(s)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:`<span class="av">${esc(initial(d.name))}</span>`}</span>`;
+};
+
 function card(d,i){
  return `<article class="card" data-id="${esc(d.id)}" data-i="${i}">
-  <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
-  <h2><a href="#i/${esc(d.id)}" data-open="${i}">${esc(d.name)}</a></h2>
+  <div class="row">
+   ${thumb(d)}
+   <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
+   <h2><a href="#i/${esc(d.id)}" data-open="${i}">${esc(d.name)}</a></h2>
+  </div>
   <p class="what">${esc(d.what)}</p>
   <p class="use"><b>Пригодится:</b> ${esc(d.use)}</p>
  </article>`;
@@ -268,6 +298,13 @@ function nextImg(im){
  else{const d=byId.get(im.closest(".box").dataset.id);const s=im.closest(".shot");if(d&&s)s.outerHTML=`<div class="shot fb">${cover(d)}</div>`}
 }
 box.addEventListener("error",e=>{const im=e.target;if(im.tagName==="IMG")nextImg(im)},true);
+$("#grid").addEventListener("error",e=>{
+ const im=e.target;
+ if(im.tagName==="IMG"&&im.closest(".thumb")){
+  const t=im.closest(".thumb");
+  t.innerHTML=`<span class="av">${esc(initial(t.dataset.n))}</span>`;
+ }
+},true);
 
 function open(i,keep){
  const d=view[i];if(!d)return;
