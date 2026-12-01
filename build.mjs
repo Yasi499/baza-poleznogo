@@ -35,7 +35,9 @@ const compact = {
     id, cat, name, url, where, verdict, what, opinion, use, how, cost, risk, img,
   })),
 };
-const html = tpl.replace("/*__DATA__*/", () => JSON.stringify(compact));
+const html = tpl
+  .replace("/*__DATA__*/", () => JSON.stringify(compact))
+  .replace("__COUNT__", String(items.length));
 writeFileSync("index.html", html, "utf8");
 
 /* ---------- markdown ---------- */
