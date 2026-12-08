@@ -31,8 +31,8 @@ const compact = {
   meta,
   categories,
   verdicts,
-  items: items.map(({ id, cat, name, url, where, verdict, what, opinion, use, how, cost, risk, img }) => ({
-    id, cat, name, url, where, verdict, what, opinion, use, how, cost, risk, img,
+  items: items.map(({ id, cat, name, url, where, verdict, what, opinion, use, how, cost, risk, img, pdf, doc }) => ({
+    id, cat, name, url, where, verdict, what, opinion, use, how, cost, risk, img, pdf, doc,
   })),
 };
 const html = tpl
@@ -64,6 +64,8 @@ for (const [cid, cname] of categories) {
     if (it.url) out.push(it.url);
     out.push(`- Что: ${it.what}`);
     if (it.how) out.push(`- Как начать: ${it.how}`);
+    if (it.pdf) out.push(`- Полный гайд: ${it.pdf}`);
+    if (it.doc) out.push(`- Полная инструкция: ${it.doc}`);
     if (it.cost) out.push(`- Цена: ${it.cost}`);
     out.push(`- Пригодится: ${it.use}`);
     out.push(`- Мнение: ${it.opinion}`);

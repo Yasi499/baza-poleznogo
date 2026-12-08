@@ -323,6 +323,8 @@ function open(i,keep){
    <h2 id="sh-t">${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}<span class="ext" aria-hidden="true">↗</span></a>`:esc(d.name)}</h2>
    <div><p class="k">Что это</p><p>${esc(d.what)}</p></div>
    ${d.how?`<div><p class="k">Как начать</p><p>${esc(d.how)}</p></div>`:""}
+   ${d.pdf?`<div><p class="k">Полный гайд</p><p><a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF — пошаговая установка ↗</a></p></div>`:""}
+   ${d.doc?`<div><p class="k">Полная инструкция</p><p><a href="${esc(d.doc)}" target="_blank" rel="noopener">Открыть гайд ↗</a></p></div>`:""}
    ${d.cost?`<div><p class="k">Цена и лимиты</p><p>${esc(d.cost)}</p></div>`:""}
    <div><p class="k">Пригодится</p><p>${esc(d.use)}</p></div>
    <div class="op"><p class="k">Моё мнение</p><p>${esc(d.opinion)}</p></div>
