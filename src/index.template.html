@@ -110,6 +110,14 @@ code{font-size:13.5px;background:var(--cover);padding:1px 6px;border-radius:5px;
 .op .k{color:var(--brick-ink)}
 .risk{border:1px dashed var(--brick-ink);border-radius:11px;padding:11px 13px;font-size:14.5px;line-height:1.45}
 .risk .k{color:var(--brick-ink)}
+.demo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:11px;border:1px solid var(--line);background:var(--cover)}
+.vid{position:relative;display:block;max-width:360px;aspect-ratio:16/9;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:var(--cover)}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .pl{position:absolute;left:50%;top:50%;width:58px;height:40px;margin:-20px 0 0 -29px;border-radius:11px;background:var(--brick);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.vid .pl::after{content:"";position:absolute;left:23px;top:12px;border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff}
+.vid:hover .pl{filter:brightness(1.12)}
+.more{margin:0;padding-left:1.1em}.more li{margin:3px 0;font-size:15px}
+.mk{font-size:11.5px;color:var(--brick-ink);border:1px solid var(--brick-ink);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;align-self:flex-start}
 .nav2{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;margin:14px -20px -20px;padding:11px 20px calc(11px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 .nav2 button{flex:1;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
@@ -250,7 +258,7 @@ function card(d,i){
  return `<article class="card" data-id="${esc(d.id)}" data-i="${i}">
   <div class="row">
    ${thumb(d)}
-   <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
+   <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}${ytId(d.video)?'<span class="mk">видео</span>':""}</div>
    <h2><a href="#i/${esc(d.id)}" data-open="${i}">${esc(d.name)}</a></h2>
   </div>
   <p class="what">${esc(d.what)}</p>
@@ -291,12 +299,22 @@ function srcs(d){const L=[],u=d.url;let m;
  if(d.img&&!UPL.includes(d.img))L.push(`img/${d.img}.jpg`);
  return L;
 }
+function ytId(u){return (String(u||"").match(/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/)||[])[1]}
+function media(d){
+ const id=ytId(d.video);let s="";
+ if(d.demo)s+=`<div class="dm"><p class="k">Как выглядит</p><img class="demo" src="${esc(d.demo)}" alt="Как выглядит ${esc(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`;
+ if(id)s+=`<div><p class="k">Видео-пояснение</p><a class="vid" href="${esc(d.video)}" target="_blank" rel="noopener" aria-label="Видео про ${esc(d.name)} на YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="pl" aria-hidden="true"></span></a></div>`;
+ if(d.more&&d.more.length)s+=`<div><p class="k">Ещё варианты</p><ul class="more">${d.more.map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join("")}</ul></div>`;
+ return s;
+}
 function cover(d){return `<div class="cover"><div class="nm">${esc(d.name)}</div>${d.url?`<span>${esc(host(d.url))}</span>`:""}</div>`}
 function shot(d){
  const L=srcs(d);
  return `<img src="${esc(L[0])}" data-alt="${esc(L.slice(1).join("|"))}" alt="" referrerpolicy="no-referrer">`;
 }
 function nextImg(im){
+ if(im.classList.contains("demo")){const b=im.closest(".dm");if(b)b.remove();return}
+ if(im.closest(".vid"))return;
  const a=(im.dataset.alt||"").split("|").filter(Boolean);
  if(a.length){im.dataset.alt=a.slice(1).join("|");im.src=a[0]}
  else{const d=byId.get(im.closest(".box").dataset.id);const s=im.closest(".shot");if(d&&s)s.outerHTML=`<div class="shot fb">${cover(d)}</div>`}
@@ -322,6 +340,7 @@ function open(i,keep){
    <div class="tg"><span class="v v-${d.verdict}">${esc(VER[d.verdict].label)}</span>${String(d.where||"").split(" ").filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join("")}</div>
    <h2 id="sh-t">${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}<span class="ext" aria-hidden="true">↗</span></a>`:esc(d.name)}</h2>
    <div><p class="k">Что это</p><p>${esc(d.what)}</p></div>
+   ${media(d)}
    ${d.how?`<div><p class="k">Как начать</p><p>${esc(d.how)}</p></div>`:""}
    ${d.pdf?`<div><p class="k">Полный гайд</p><p><a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF — пошаговая установка ↗</a></p></div>`:""}
    ${d.doc?`<div><p class="k">Полная инструкция</p><p><a href="${esc(d.doc)}" target="_blank" rel="noopener">Открыть гайд ↗</a></p></div>`:""}
